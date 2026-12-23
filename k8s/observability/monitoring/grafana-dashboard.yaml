@@ -8,71 +8,1315 @@ metadata:
 data:
   cinema-slo.json: |
     {
-      "annotations": {"list": []},
+      "annotations": {
+        "list": []
+      },
       "editable": true,
+      "fiscalYearStartMonth": 0,
       "graphTooltip": 1,
+      "id": null,
+      "links": [],
+      "liveNow": false,
       "panels": [
         {
-          "datasource": {"type": "prometheus", "uid": "victoriametrics"},
-          "fieldConfig": {"defaults": {"unit": "percentunit", "min": 0.9, "max": 1, "thresholds": {"mode": "absolute", "steps": [{"color": "red", "value": null}, {"color": "green", "value": 0.99}]}}, "overrides": []},
-          "gridPos": {"h": 9, "w": 16, "x": 0, "y": 0},
           "id": 1,
-          "options": {"legend": {"displayMode": "table", "placement": "bottom", "showLegend": true}, "tooltip": {"mode": "multi", "sort": "desc"}},
+          "type": "stat",
+          "title": "Backend scrape targets up",
+          "description": "Number of backend Prometheus scrape targets currently reachable. Expected: 2.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "gridPos": {
+            "h": 4,
+            "w": 6,
+            "x": 0,
+            "y": 0
+          },
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
+              "mappings": [],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "red",
+                    "value": null
+                  },
+                  {
+                    "color": "orange",
+                    "value": 1
+                  },
+                  {
+                    "color": "green",
+                    "value": 2
+                  }
+                ]
+              },
+              "unit": "none",
+              "max": 2
+            },
+            "overrides": []
+          },
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "justifyMode": "center",
+            "orientation": "horizontal",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "showPercentChange": false,
+            "textMode": "value"
+          },
           "targets": [
-            {"expr": "sum(rate(cinema_sli_requests_total{result=\"good\"}[$__rate_interval])) by (operation) / sum(rate(cinema_sli_requests_total[$__rate_interval])) by (operation)", "legendFormat": "{{operation}} SLI", "refId": "A"},
-            {"expr": "1 - slo:sli_error:ratio_rate30d{sloth_service=\"cinema\"}", "legendFormat": "{{sloth_slo}} SLO (30d)", "refId": "B"},
-            {"expr": "slo:objective:ratio{sloth_service=\"cinema\"}", "legendFormat": "{{sloth_slo}} target", "refId": "C"}
+            {
+              "expr": "sum(up{job=\"kubernetes-pods\",namespace=\"cinema\",app=\"backend\"}) or vector(0)",
+              "refId": "A",
+              "instant": true,
+              "range": false
+            }
           ],
-          "title": "Request availability SLI and SLO",
-          "type": "timeseries"
+          "links": [
+            {
+              "title": "Drill down: open details",
+              "url": "/d/cinema-slo/cinema-application-overview?viewPanel=12",
+              "targetBlank": false,
+              "includeVars": true,
+              "keepTime": true
+            },
+            {
+              "title": "Drill down: open details",
+              "url": "/d/cinema-slo/cinema-application-overview?viewPanel=13",
+              "targetBlank": false,
+              "includeVars": true,
+              "keepTime": true
+            }
+          ]
         },
         {
-          "datasource": {"type": "prometheus", "uid": "victoriametrics"},
-          "fieldConfig": {"defaults": {"unit": "percentunit", "min": 0.9, "max": 1, "thresholds": {"mode": "absolute", "steps": [{"color": "red", "value": null}, {"color": "green", "value": 0.95}]}}, "overrides": []},
-          "gridPos": {"h": 9, "w": 8, "x": 16, "y": 0},
           "id": 2,
-          "options": {"legend": {"displayMode": "list", "placement": "bottom", "showLegend": true}, "tooltip": {"mode": "single"}},
+          "type": "stat",
+          "title": "HTTP requests / sec",
+          "description": "Total backend request rate over 5 minutes. Drill down by HTTP status.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "gridPos": {
+            "h": 4,
+            "w": 6,
+            "x": 6,
+            "y": 0
+          },
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
+              "mappings": [],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  }
+                ]
+              },
+              "unit": "reqps"
+            },
+            "overrides": []
+          },
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "justifyMode": "center",
+            "orientation": "horizontal",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "showPercentChange": false,
+            "textMode": "value"
+          },
           "targets": [
-            {"expr": "sum(rate(cinema_booking_duration_seconds_bucket{le=\"1.0\"}[$__rate_interval])) / sum(rate(cinema_booking_duration_seconds_count[$__rate_interval]))", "legendFormat": "Bookings within 1s", "refId": "A"},
-            {"expr": "1 - slo:sli_error:ratio_rate30d{sloth_service=\"cinema\",sloth_slo=\"booking-under-one-second\"}", "legendFormat": "Booking latency SLO (30d)", "refId": "B"},
-            {"expr": "slo:objective:ratio{sloth_service=\"cinema\",sloth_slo=\"booking-under-one-second\"}", "legendFormat": "Booking latency target", "refId": "C"}
+            {
+              "expr": "sum(rate(http_server_requests_seconds_count{namespace=\"cinema\",app=\"backend\"}[5m])) or vector(0)",
+              "refId": "A",
+              "instant": true,
+              "range": false
+            }
           ],
-          "title": "Booking latency SLI and SLO",
-          "type": "timeseries"
+          "links": [
+            {
+              "title": "Drill down: open details",
+              "url": "/d/cinema-slo/cinema-application-overview?viewPanel=9",
+              "targetBlank": false,
+              "includeVars": true,
+              "keepTime": true
+            }
+          ]
         },
         {
-          "datasource": {"type": "prometheus", "uid": "victoriametrics"},
-          "fieldConfig": {"defaults": {"unit": "percentunit", "min": 0.9, "max": 1, "thresholds": {"mode": "absolute", "steps": [{"color": "red", "value": null}, {"color": "green", "value": 0.985}]}}, "overrides": []},
-          "gridPos": {"h": 8, "w": 12, "x": 0, "y": 9},
           "id": 3,
-          "options": {"legend": {"displayMode": "list", "placement": "bottom", "showLegend": true}, "tooltip": {"mode": "single"}},
+          "type": "stat",
+          "title": "HTTP 5xx / sec",
+          "description": "Server errors per second. Zero is healthy; use the SLI breakdown to find the affected operation.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "gridPos": {
+            "h": 4,
+            "w": 6,
+            "x": 12,
+            "y": 0
+          },
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
+              "mappings": [],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  },
+                  {
+                    "color": "orange",
+                    "value": 0.01
+                  },
+                  {
+                    "color": "red",
+                    "value": 0.1
+                  }
+                ]
+              },
+              "unit": "reqps"
+            },
+            "overrides": []
+          },
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "justifyMode": "center",
+            "orientation": "horizontal",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "showPercentChange": false,
+            "textMode": "value"
+          },
           "targets": [
-            {"expr": "min(1 - slo:sli_error:ratio_rate30d{sloth_service=\"cinema\",sloth_slo=~\"authentication-availability|booking-availability\"})", "legendFormat": "Critical flows 30d availability", "refId": "A"},
-            {"expr": "vector(0.985)", "legendFormat": "SLA 98.5%", "refId": "B"}
+            {
+              "expr": "sum(rate(http_server_requests_seconds_count{namespace=\"cinema\",app=\"backend\",status=~\"5..\"}[5m])) or vector(0)",
+              "refId": "A",
+              "instant": true,
+              "range": false
+            }
           ],
-          "title": "Monthly aggregate SLA",
-          "type": "timeseries"
+          "links": [
+            {
+              "title": "Drill down: open details",
+              "url": "/d/cinema-slo/cinema-application-overview?viewPanel=10",
+              "targetBlank": false,
+              "includeVars": true,
+              "keepTime": true
+            }
+          ]
         },
         {
-          "datasource": {"type": "prometheus", "uid": "victoriametrics"},
-          "fieldConfig": {"defaults": {"unit": "percentunit", "min": 0.9, "max": 1, "thresholds": {"mode": "absolute", "steps": [{"color": "red", "value": null}, {"color": "green", "value": 0.995}]}}, "overrides": []},
-          "gridPos": {"h": 8, "w": 12, "x": 12, "y": 9},
           "id": 4,
-          "options": {"legend": {"displayMode": "list", "placement": "bottom", "showLegend": true}, "tooltip": {"mode": "single"}},
+          "type": "stat",
+          "title": "HTTP avg latency",
+          "description": "Mean HTTP response time in milliseconds. Open the latency chart for the trend and booking p95.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "gridPos": {
+            "h": 4,
+            "w": 6,
+            "x": 18,
+            "y": 0
+          },
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "thresholds"
+              },
+              "mappings": [],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  }
+                ]
+              },
+              "unit": "ms"
+            },
+            "overrides": []
+          },
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "justifyMode": "center",
+            "orientation": "horizontal",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "showPercentChange": false,
+            "textMode": "value"
+          },
           "targets": [
-            {"expr": "1 - slo:sli_error:ratio_rate30d{sloth_service=\"cinema\",sloth_slo=\"catalog-probe-availability\"}", "legendFormat": "API probe 30d availability", "refId": "A"},
-            {"expr": "vector(0.995)", "legendFormat": "Probe SLO 99.5%", "refId": "B"}
+            {
+              "expr": "1000 * sum(rate(http_server_requests_seconds_sum{namespace=\"cinema\",app=\"backend\"}[5m])) / clamp_min(sum(rate(http_server_requests_seconds_count{namespace=\"cinema\",app=\"backend\"}[5m])), 1e-9)",
+              "refId": "A",
+              "instant": true,
+              "range": false
+            }
           ],
-          "title": "External API probe",
-          "type": "timeseries"
+          "links": [
+            {
+              "title": "Drill down: open details",
+              "url": "/d/cinema-slo/cinema-application-overview?viewPanel=11",
+              "targetBlank": false,
+              "includeVars": true,
+              "keepTime": true
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "type": "gauge",
+          "title": "Application SLA · observed 30d",
+          "description": "Weighted availability across all user-facing operations over the available samples in the last 30 days. Objective: 98.5%.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "gridPos": {
+            "h": 6,
+            "w": 6,
+            "x": 0,
+            "y": 4
+          },
+          "fieldConfig": {
+            "defaults": {
+              "min": 0,
+              "max": 1,
+              "unit": "percentunit",
+              "decimals": 2,
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "red",
+                    "value": null
+                  },
+                  {
+                    "color": "orange",
+                    "value": 0.975
+                  },
+                  {
+                    "color": "green",
+                    "value": 0.985
+                  }
+                ]
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "showThresholdLabels": false,
+            "showThresholdMarkers": true,
+            "text": {}
+          },
+          "targets": [
+            {
+              "expr": "sum(increase(cinema_sli_requests_total{namespace=\"cinema\",result=\"good\"}[30d])) / clamp_min(sum(increase(cinema_sli_requests_total{namespace=\"cinema\"}[30d])), 1)",
+              "refId": "A",
+              "instant": true,
+              "range": false
+            }
+          ],
+          "links": [
+            {
+              "title": "Drill down: open details",
+              "url": "/d/cinema-slo/cinema-application-overview?viewPanel=10",
+              "targetBlank": false,
+              "includeVars": true,
+              "keepTime": true
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "type": "gauge",
+          "title": "Catalog SLO · 30d",
+          "description": "Observed 30-day availability for catalog, search, movie details, cinemas, screenings and seat-map operations. Objective: 99%.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "gridPos": {
+            "h": 6,
+            "w": 6,
+            "x": 6,
+            "y": 4
+          },
+          "fieldConfig": {
+            "defaults": {
+              "min": 0,
+              "max": 1,
+              "unit": "percentunit",
+              "decimals": 2,
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "red",
+                    "value": null
+                  },
+                  {
+                    "color": "orange",
+                    "value": 0.98
+                  },
+                  {
+                    "color": "green",
+                    "value": 0.99
+                  }
+                ]
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "showThresholdLabels": false,
+            "showThresholdMarkers": true,
+            "text": {}
+          },
+          "targets": [
+            {
+              "expr": "sum(increase(cinema_sli_requests_total{namespace=\"cinema\",operation=~\"catalog|movie_search|movie_details|cinema_list|screenings|seat_map\",result=\"good\"}[30d])) / clamp_min(sum(increase(cinema_sli_requests_total{namespace=\"cinema\",operation=~\"catalog|movie_search|movie_details|cinema_list|screenings|seat_map\"}[30d])), 1)",
+              "refId": "A",
+              "instant": true,
+              "range": false
+            }
+          ],
+          "links": [
+            {
+              "title": "Drill down: open details",
+              "url": "/d/cinema-slo/cinema-application-overview?viewPanel=10",
+              "targetBlank": false,
+              "includeVars": true,
+              "keepTime": true
+            }
+          ]
+        },
+        {
+          "id": 7,
+          "type": "gauge",
+          "title": "Booking ≤ 1s SLO · 30d",
+          "description": "Share of observed booking timer samples completed in one second or less over the last 30 days. Objective: 95%.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "gridPos": {
+            "h": 6,
+            "w": 6,
+            "x": 12,
+            "y": 4
+          },
+          "fieldConfig": {
+            "defaults": {
+              "min": 0,
+              "max": 1,
+              "unit": "percentunit",
+              "decimals": 2,
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "red",
+                    "value": null
+                  },
+                  {
+                    "color": "orange",
+                    "value": 0.94
+                  },
+                  {
+                    "color": "green",
+                    "value": 0.95
+                  }
+                ]
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "showThresholdLabels": false,
+            "showThresholdMarkers": true,
+            "text": {}
+          },
+          "targets": [
+            {
+              "expr": "sum(increase(cinema_booking_duration_seconds_bucket{namespace=\"cinema\",le=\"1.0\"}[30d])) / clamp_min(sum(increase(cinema_booking_duration_seconds_count{namespace=\"cinema\"}[30d])), 1)",
+              "refId": "A",
+              "instant": true,
+              "range": false
+            }
+          ],
+          "links": [
+            {
+              "title": "Drill down: open details",
+              "url": "/d/cinema-slo/cinema-application-overview?viewPanel=11",
+              "targetBlank": false,
+              "includeVars": true,
+              "keepTime": true
+            }
+          ]
+        },
+        {
+          "id": 8,
+          "type": "gauge",
+          "title": "Blackbox probe current status",
+          "description": "Latest synthetic GET /api/movies result: 1 = successful, 0 = failed. The 30-day SLA is shown in its own panel.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "gridPos": {
+            "h": 6,
+            "w": 6,
+            "x": 18,
+            "y": 4
+          },
+          "fieldConfig": {
+            "defaults": {
+              "min": 0,
+              "max": 1,
+              "unit": "none",
+              "decimals": 2,
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "red",
+                    "value": null
+                  },
+                  {
+                    "color": "orange",
+                    "value": 0.985
+                  },
+                  {
+                    "color": "green",
+                    "value": 0.995
+                  }
+                ]
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "showThresholdLabels": false,
+            "showThresholdMarkers": true,
+            "text": {}
+          },
+          "targets": [
+            {
+              "expr": "min(probe_success{job=\"cinema-prober\"}) or vector(0)",
+              "refId": "A",
+              "instant": true,
+              "range": false
+            }
+          ],
+          "links": [
+            {
+              "title": "Drill down: open details",
+              "url": "/d/cinema-slo/cinema-application-overview?viewPanel=14",
+              "targetBlank": false,
+              "includeVars": true,
+              "keepTime": true
+            }
+          ]
+        },
+        {
+          "id": 9,
+          "type": "timeseries",
+          "title": "HTTP traffic by status",
+          "description": "Request rate grouped by HTTP status code. This is the drill-down for RPS and 5xx summary cards.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 10
+          },
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "axisBorderShow": false,
+                "axisCenteredZero": false,
+                "axisColorMode": "text",
+                "axisLabel": "",
+                "axisPlacement": "auto",
+                "drawStyle": "line",
+                "fillOpacity": 12,
+                "gradientMode": "none",
+                "hideFrom": {
+                  "legend": false,
+                  "tooltip": false,
+                  "viz": false
+                },
+                "lineInterpolation": "smooth",
+                "lineWidth": 2,
+                "pointSize": 4,
+                "showPoints": "never",
+                "spanNulls": false,
+                "stacking": {
+                  "group": "A",
+                  "mode": "none"
+                },
+                "thresholdsStyle": {
+                  "mode": "off"
+                }
+              },
+              "min": 0,
+              "unit": "reqps"
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "calcs": [
+                "lastNotNull",
+                "max"
+              ],
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "expr": "sum by (status) (rate(http_server_requests_seconds_count{namespace=\"cinema\",app=\"backend\"}[5m]))",
+              "refId": "A",
+              "instant": false,
+              "range": true,
+              "legendFormat": "HTTP {{status}}"
+            }
+          ],
+          "links": [
+            {
+              "title": "Drill down: open details",
+              "url": "/d/cinema-slo/cinema-application-overview?viewPanel=10",
+              "targetBlank": false,
+              "includeVars": true,
+              "keepTime": true
+            }
+          ]
+        },
+        {
+          "id": 10,
+          "type": "timeseries",
+          "title": "Request SLI by operation · 5m",
+          "description": "Good requests divided by all requests per operation over five minutes. Operations without traffic are omitted rather than shown as 0%.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 10
+          },
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "axisBorderShow": false,
+                "axisCenteredZero": false,
+                "axisColorMode": "text",
+                "axisLabel": "",
+                "axisPlacement": "auto",
+                "drawStyle": "line",
+                "fillOpacity": 12,
+                "gradientMode": "none",
+                "hideFrom": {
+                  "legend": false,
+                  "tooltip": false,
+                  "viz": false
+                },
+                "lineInterpolation": "smooth",
+                "lineWidth": 2,
+                "pointSize": 4,
+                "showPoints": "never",
+                "spanNulls": false,
+                "stacking": {
+                  "group": "A",
+                  "mode": "none"
+                },
+                "thresholdsStyle": {
+                  "mode": "off"
+                }
+              },
+              "min": 0,
+              "unit": "percentunit"
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "calcs": [
+                "lastNotNull",
+                "max"
+              ],
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "expr": "(sum by (operation) (increase(cinema_sli_requests_total{namespace=\"cinema\",result=\"good\"}[5m])) / clamp_min(sum by (operation) (increase(cinema_sli_requests_total{namespace=\"cinema\"}[5m])), 1)) and on (operation) (sum by (operation) (increase(cinema_sli_requests_total{namespace=\"cinema\"}[5m])) > 0)",
+              "refId": "A",
+              "instant": false,
+              "range": true,
+              "legendFormat": "{{operation}}"
+            }
+          ],
+          "links": [
+            {
+              "title": "Drill down: open details",
+              "url": "/d/cinema-slo/cinema-application-overview?viewPanel=5",
+              "targetBlank": false,
+              "includeVars": true,
+              "keepTime": true
+            },
+            {
+              "title": "Drill down: open details",
+              "url": "/d/cinema-slo/cinema-application-overview?viewPanel=6",
+              "targetBlank": false,
+              "includeVars": true,
+              "keepTime": true
+            },
+            {
+              "title": "Drill down: open details",
+              "url": "/d/cinema-slo/cinema-application-overview?viewPanel=7",
+              "targetBlank": false,
+              "includeVars": true,
+              "keepTime": true
+            },
+            {
+              "title": "Drill down: open details",
+              "url": "/d/cinema-slo/cinema-application-overview?viewPanel=16",
+              "targetBlank": false,
+              "includeVars": true,
+              "keepTime": true
+            }
+          ]
+        },
+        {
+          "id": 11,
+          "type": "timeseries",
+          "title": "Latency · HTTP average and booking p95",
+          "description": "HTTP mean response time and booking p95. The application exports the booking histogram; standard HTTP latency is shown as a mean.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 18
+          },
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "axisBorderShow": false,
+                "axisCenteredZero": false,
+                "axisColorMode": "text",
+                "axisLabel": "",
+                "axisPlacement": "auto",
+                "drawStyle": "line",
+                "fillOpacity": 12,
+                "gradientMode": "none",
+                "hideFrom": {
+                  "legend": false,
+                  "tooltip": false,
+                  "viz": false
+                },
+                "lineInterpolation": "smooth",
+                "lineWidth": 2,
+                "pointSize": 4,
+                "showPoints": "never",
+                "spanNulls": false,
+                "stacking": {
+                  "group": "A",
+                  "mode": "none"
+                },
+                "thresholdsStyle": {
+                  "mode": "off"
+                }
+              },
+              "min": 0,
+              "unit": "s"
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "calcs": [
+                "lastNotNull",
+                "max"
+              ],
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "expr": "sum(rate(http_server_requests_seconds_sum{namespace=\"cinema\",app=\"backend\"}[5m])) / clamp_min(sum(rate(http_server_requests_seconds_count{namespace=\"cinema\",app=\"backend\"}[5m])), 1e-9)",
+              "refId": "A",
+              "instant": false,
+              "range": true,
+              "legendFormat": "HTTP average"
+            },
+            {
+              "expr": "histogram_quantile(0.95, sum by (le) (rate(cinema_booking_duration_seconds_bucket{namespace=\"cinema\",app=\"backend\"}[5m])))",
+              "refId": "B",
+              "instant": false,
+              "range": true,
+              "legendFormat": "Booking p95"
+            }
+          ],
+          "links": [
+            {
+              "title": "Drill down: open details",
+              "url": "/d/cinema-slo/cinema-application-overview?viewPanel=4",
+              "targetBlank": false,
+              "includeVars": true,
+              "keepTime": true
+            }
+          ]
+        },
+        {
+          "id": 12,
+          "type": "timeseries",
+          "title": "Backend CPU by pod",
+          "description": "Backend Pod CPU usage in cores from cAdvisor. Uses the actual namespace and pod labels emitted by this cluster.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 18
+          },
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "axisBorderShow": false,
+                "axisCenteredZero": false,
+                "axisColorMode": "text",
+                "axisLabel": "",
+                "axisPlacement": "auto",
+                "drawStyle": "line",
+                "fillOpacity": 12,
+                "gradientMode": "none",
+                "hideFrom": {
+                  "legend": false,
+                  "tooltip": false,
+                  "viz": false
+                },
+                "lineInterpolation": "smooth",
+                "lineWidth": 2,
+                "pointSize": 4,
+                "showPoints": "never",
+                "spanNulls": false,
+                "stacking": {
+                  "group": "A",
+                  "mode": "none"
+                },
+                "thresholdsStyle": {
+                  "mode": "off"
+                }
+              },
+              "min": 0,
+              "unit": "cores"
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "calcs": [
+                "lastNotNull",
+                "max"
+              ],
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "expr": "sum by (pod) (rate(container_cpu_usage_seconds_total{namespace=\"cinema\",pod=~\"backend-.*\"}[5m]))",
+              "refId": "A",
+              "instant": false,
+              "range": true,
+              "legendFormat": "{{pod}}"
+            }
+          ],
+          "links": [
+            {
+              "title": "Drill down: open details",
+              "url": "/d/cinema-slo/cinema-application-overview?viewPanel=1",
+              "targetBlank": false,
+              "includeVars": true,
+              "keepTime": true
+            }
+          ]
+        },
+        {
+          "id": 13,
+          "type": "timeseries",
+          "title": "Backend memory by pod",
+          "description": "Backend Pod working-set memory from cAdvisor. Uses the actual namespace and pod labels emitted by this cluster.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 26
+          },
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "axisBorderShow": false,
+                "axisCenteredZero": false,
+                "axisColorMode": "text",
+                "axisLabel": "",
+                "axisPlacement": "auto",
+                "drawStyle": "line",
+                "fillOpacity": 12,
+                "gradientMode": "none",
+                "hideFrom": {
+                  "legend": false,
+                  "tooltip": false,
+                  "viz": false
+                },
+                "lineInterpolation": "smooth",
+                "lineWidth": 2,
+                "pointSize": 4,
+                "showPoints": "never",
+                "spanNulls": false,
+                "stacking": {
+                  "group": "A",
+                  "mode": "none"
+                },
+                "thresholdsStyle": {
+                  "mode": "off"
+                }
+              },
+              "min": 0,
+              "unit": "bytes"
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "calcs": [
+                "lastNotNull",
+                "max"
+              ],
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "expr": "sum by (pod) (container_memory_working_set_bytes{namespace=\"cinema\",pod=~\"backend-.*\"})",
+              "refId": "A",
+              "instant": false,
+              "range": true,
+              "legendFormat": "{{pod}}"
+            }
+          ],
+          "links": [
+            {
+              "title": "Drill down: open details",
+              "url": "/d/cinema-slo/cinema-application-overview?viewPanel=1",
+              "targetBlank": false,
+              "includeVars": true,
+              "keepTime": true
+            }
+          ]
+        },
+        {
+          "id": 14,
+          "type": "timeseries",
+          "title": "JVM heap used by pod",
+          "description": "JVM heap consumption for each backend pod. Drill down from this chart when investigating memory growth.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 26
+          },
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "axisBorderShow": false,
+                "axisCenteredZero": false,
+                "axisColorMode": "text",
+                "axisLabel": "",
+                "axisPlacement": "auto",
+                "drawStyle": "line",
+                "fillOpacity": 12,
+                "gradientMode": "none",
+                "hideFrom": {
+                  "legend": false,
+                  "tooltip": false,
+                  "viz": false
+                },
+                "lineInterpolation": "smooth",
+                "lineWidth": 2,
+                "pointSize": 4,
+                "showPoints": "never",
+                "spanNulls": false,
+                "stacking": {
+                  "group": "A",
+                  "mode": "none"
+                },
+                "thresholdsStyle": {
+                  "mode": "off"
+                }
+              },
+              "min": 0,
+              "unit": "bytes"
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "calcs": [
+                "lastNotNull",
+                "max"
+              ],
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "expr": "sum by (pod) (jvm_memory_used_bytes{namespace=\"cinema\",app=\"backend\",area=\"heap\"})",
+              "refId": "A",
+              "instant": false,
+              "range": true,
+              "legendFormat": "{{pod}}"
+            }
+          ],
+          "links": [
+            {
+              "title": "Drill down: open details",
+              "url": "/d/cinema-slo/cinema-application-overview?viewPanel=13",
+              "targetBlank": false,
+              "includeVars": true,
+              "keepTime": true
+            }
+          ]
+        },
+        {
+          "id": 15,
+          "type": "timeseries",
+          "title": "Blackbox exporter scrape status",
+          "description": "up=1 means VictoriaMetrics can scrape the Blackbox /probe endpoint. This is not the application probe result; see the separate 30-day probe SLA gauge for probe_success.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 34
+          },
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "axisBorderShow": false,
+                "axisCenteredZero": false,
+                "axisColorMode": "text",
+                "axisLabel": "",
+                "axisPlacement": "auto",
+                "drawStyle": "line",
+                "fillOpacity": 12,
+                "gradientMode": "none",
+                "hideFrom": {
+                  "legend": false,
+                  "tooltip": false,
+                  "viz": false
+                },
+                "lineInterpolation": "smooth",
+                "lineWidth": 2,
+                "pointSize": 4,
+                "showPoints": "never",
+                "spanNulls": false,
+                "stacking": {
+                  "group": "A",
+                  "mode": "none"
+                },
+                "thresholdsStyle": {
+                  "mode": "off"
+                }
+              },
+              "min": 0,
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "calcs": [
+                "lastNotNull",
+                "max"
+              ],
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "expr": "up{job=\"cinema-prober\"}",
+              "refId": "A",
+              "instant": false,
+              "range": true,
+              "legendFormat": "{{instance}}"
+            }
+          ],
+          "links": [
+            {
+              "title": "Drill down: open details",
+              "url": "/d/cinema-slo/cinema-application-overview?viewPanel=16",
+              "targetBlank": false,
+              "includeVars": true,
+              "keepTime": true
+            }
+          ]
+        },
+        {
+          "id": 16,
+          "type": "gauge",
+          "title": "Blackbox probe SLA · 30d",
+          "description": "30-day synthetic availability for GET /api/movies. Successful probe results divided by all recorded scrape attempts; failed scrapes count as unavailable. Objective: 99.5%. A complete 30-day window is available after 30 days of collection.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 34
+          },
+          "fieldConfig": {
+            "defaults": {
+              "min": 0,
+              "max": 1,
+              "unit": "percentunit",
+              "decimals": 2,
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "red",
+                    "value": null
+                  },
+                  {
+                    "color": "orange",
+                    "value": 0.985
+                  },
+                  {
+                    "color": "green",
+                    "value": 0.995
+                  }
+                ]
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "showThresholdLabels": true,
+            "showThresholdMarkers": true,
+            "text": {}
+          },
+          "targets": [
+            {
+              "expr": "(sum(sum_over_time(probe_success{job=\"cinema-prober\"}[30d])) or vector(0)) / clamp_min(sum(count_over_time(up{job=\"cinema-prober\"}[30d])), 1)",
+              "refId": "A",
+              "instant": true,
+              "range": false
+            }
+          ]
         }
       ],
       "refresh": "15s",
       "schemaVersion": 39,
-      "tags": ["cinema", "sli", "slo", "sla"],
-      "templating": {"list": []},
-      "time": {"from": "now-6h", "to": "now"},
-      "title": "Cinema SLI SLO SLA",
+      "style": "dark",
+      "tags": [
+        "cinema",
+        "observability",
+        "red",
+        "use",
+        "sli",
+        "slo",
+        "sla"
+      ],
+      "templating": {
+        "list": []
+      },
+      "time": {
+        "from": "now-6h",
+        "to": "now"
+      },
+      "timepicker": {
+        "refresh_intervals": [
+          "5s",
+          "15s",
+          "30s",
+          "1m",
+          "5m"
+        ]
+      },
+      "timezone": "browser",
+      "title": "Cinema — Application Overview",
       "uid": "cinema-slo",
-      "version": 1
+      "version": 4
     }
